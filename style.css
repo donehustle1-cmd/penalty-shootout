@@ -1,0 +1,613 @@
+:root {
+    --primary-color: #1e88e5;
+    --accent-color: #ffd54f;
+    --text-color: #ffffff;
+    --dark-bg: #090e15;
+}
+
+.hidden {
+    display: none !important;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: var(--dark-bg);
+    color: var(--text-color);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow: hidden;
+}
+
+.game-container {
+    width: 100%;
+    max-width: 480px;
+    height: 100vh;
+    max-height: 850px;
+    display: flex;
+    flex-direction: column;
+    background-color: #1b5e20;
+    position: relative;
+    border-radius: 16px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.6);
+    overflow: hidden;
+}
+
+/* Scoreboard header styling */
+.scoreboard {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 20px;
+    background: rgba(10, 15, 30, 0.85);
+    backdrop-filter: blur(8px);
+    z-index: 10;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+.score-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.label {
+    font-size: 0.7rem;
+    letter-spacing: 1.5px;
+    color: #90a4ae;
+    margin-bottom: 4px;
+    font-weight: 800;
+}
+
+.value {
+    font-size: 1.8rem;
+    font-weight: 900;
+}
+
+/* Round tracking progress display dots */
+.indicator-dots {
+    display: flex;
+    gap: 8px;
+}
+
+.dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: #37474f;
+    border: 1px solid rgba(255,255,255,0.1);
+    transition: background-color 0.3s ease;
+}
+
+.dot.goal {
+    background-color: #4caf50;
+    box-shadow: 0 0 8px #4caf50;
+}
+
+.dot.save {
+    background-color: #f44336;
+    box-shadow: 0 0 8px #f44336;
+}
+
+/* Pitch & Backdrop Styling using assets/stadium.jpg */
+.pitch {
+    flex: 1;
+    position: relative;
+    background-image: linear-gradient(to top, rgba(27,94,32,0.8) 0%, rgba(46,125,50,0.3) 100%), url('assets/stadium.jpg');
+    background-size: cover;
+    background-position: center bottom;
+    overflow: hidden;
+}
+
+/* Goal Dimension & Layout */
+.goal-area {
+    position: absolute;
+    top: 25%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 82%;
+    height: 140px;
+    z-index: 2;
+}
+
+.crossbar {
+    position: absolute;
+    top: 0;
+    left: -4px;
+    width: calc(100% + 8px);
+    height: 8px;
+    background-color: #fcfcfc;
+    border-radius: 4px;
+    box-shadow: 0 5px 8px rgba(0,0,0,0.4);
+    z-index: 6;
+}
+
+.left-post, .right-post {
+    position: absolute;
+    top: 0;
+    width: 8px;
+    height: 100%;
+    background-color: #fcfcfc;
+    border-radius: 4px;
+    box-shadow: 3px 0 5px rgba(0,0,0,0.2);
+    z-index: 6;
+}
+
+.left-post { left: -4px; }
+.right-post { right: -4px; }
+
+.goal-net {
+    position: absolute;
+    top: 6px;
+    left: 4px;
+    right: 4px;
+    bottom: 0;
+    background-color: rgba(255, 255, 255, 0.08);
+    background-image: 
+        linear-gradient(rgba(255,255,255,0.15) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.15) 1px, transparent 1px);
+    background-size: 10px 10px;
+    z-index: 2;
+    transform-origin: top center;
+}
+
+/* Rippling net effect on goals */
+.goal-net.shake {
+    animation: netRipple 0.6s ease-out;
+}
+
+@keyframes netRipple {
+    0%, 100% { transform: scaleY(1) scaleX(1); }
+    15% { transform: scaleY(1.08) scaleX(1.03) skewX(2deg); }
+    45% { transform: scaleY(0.96) scaleX(0.98) skewX(-1deg); }
+    75% { transform: scaleY(1.02) scaleX(1.01); }
+}
+
+/* Penalty Spot on turf */
+.penalty-spot {
+    position: absolute;
+    bottom: 30%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: rgba(255,255,255,0.7);
+    box-shadow: 0 0 6px rgba(255,255,255,0.6);
+    z-index: 2;
+}
+
+/* ==========================================
+   Image Sprite Rendering & Animations
+   ========================================== */
+
+/* Goalkeeper Image Configuration */
+.keeper-sprite {
+    position: absolute;
+    bottom: -5px;
+    left: 50%;
+    width: 90px;
+    height: 110px;
+    background-image: url('assets/goalkeeper.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: bottom center;
+    transform: translateX(-50%);
+    z-index: 5;
+    transition: all 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.15);
+}
+
+.keeper-sprite.idle {
+    animation: keeperSway 1.5s ease-in-out infinite alternate;
+}
+
+@keyframes keeperSway {
+    0% { transform: translateX(-50%) translateY(0) scale(1); }
+    100% { transform: translateX(-52%) translateY(-4px) scale(1.02); }
+}
+
+/* Goalkeeper Dive Trajectories */
+.keeper-sprite.dive-left {
+    left: 15%;
+    bottom: 30px;
+    transform: rotate(-75deg) scale(1.1);
+}
+
+.keeper-sprite.dive-right {
+    left: 71%;
+    bottom: 30px;
+    transform: rotate(75deg) scale(1.1);
+}
+
+.keeper-sprite.dive-center {
+    bottom: 35px;
+    transform: translateX(-50%) translateY(-15px) scale(1.15);
+}
+
+/* Keeper Celebration / Dejection states */
+.keeper-sprite.celebrate {
+    bottom: 0px;
+    left: 50%;
+    transform: translateX(-50%);
+    animation: keeperJump 1.2s ease-out infinite;
+}
+
+@keyframes keeperJump {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(-25px) scaleY(1.05); }
+}
+
+.keeper-sprite.dejected {
+    bottom: -15px;
+    transform: translateX(-50%) scaleY(0.7) rotate(5deg);
+    opacity: 0.85;
+}
+
+
+/* Penalty Taker Image Configuration */
+.player-sprite {
+    position: absolute;
+    bottom: 4%;
+    left: 32%; /* Starts 3 steps behind the ball, offset to the left */
+    width: 90px;
+    height: 120px;
+    background-image: url('assets/player.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: bottom center;
+    transform: scale(1.25);
+    z-index: 4;
+    transition: all 0.3s ease;
+}
+
+/* Run bobbing simulation */
+.player-sprite.run {
+    animation: takerRunUp 0.85s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards,
+               runBob 0.22s infinite alternate;
+}
+
+@keyframes takerRunUp {
+    0% { bottom: 4%; left: 32%; }
+    100% { bottom: 25%; left: 42%; } /* stops adjacent to ball */
+}
+
+@keyframes runBob {
+    0% { transform: scale(1.25) translateY(0) rotate(-2deg); }
+    100% { transform: scale(1.25) translateY(-6px) rotate(2deg); }
+}
+
+/* Kicking backswing & striking transitions */
+.player-sprite.backswing {
+    bottom: 25%;
+    left: 42%;
+    transform: scale(1.25) rotate(-15deg);
+    transition: transform 0.12s ease-out;
+}
+
+.player-sprite.strike {
+    bottom: 25%;
+    left: 43%;
+    transform: scale(1.25) rotate(18deg) translateY(-4px);
+    transition: transform 0.08s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Goal Celebration (knee slide tilt) */
+.player-sprite.celebrate {
+    animation: kneeSlide 2s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+}
+
+@keyframes kneeSlide {
+    0% { bottom: 25%; left: 43%; transform: scale(1.25) rotate(0deg); }
+    100% { bottom: 12%; left: 60%; transform: scale(1.15) rotate(18deg) skewX(10deg); }
+}
+
+/* Saved Dejection */
+.player-sprite.dejected {
+    bottom: 25%;
+    left: 43%;
+    transform: scale(1.2) translateY(8px) rotate(-10deg);
+    filter: grayscale(40%);
+}
+
+
+/* ==========================================
+   Ball Physics Rendering (using assets/ball.png)
+   ========================================== */
+.ball-sprite {
+    position: absolute;
+    bottom: 30%;
+    left: 50%;
+    width: 28px;
+    height: 28px;
+    background-image: url('assets/ball.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    transform: translateX(-50%);
+    z-index: 4;
+    pointer-events: none;
+}
+
+.ball-shadow {
+    position: absolute;
+    bottom: 30%;
+    left: 50%;
+    transform: translateX(-50%) scaleY(0.3);
+    width: 26px;
+    height: 10px;
+    background-color: rgba(0,0,0,0.45);
+    border-radius: 50%;
+    z-index: 3;
+    pointer-events: none;
+}
+
+/* Realistic curving/swerving flight paths using 3D translation */
+.ball-sprite.curve-left { animation: shootCurveLeft 0.5s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+.ball-shadow.curve-left { animation: shadowCurveLeft 0.5s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+
+.ball-sprite.curve-right { animation: shootCurveRight 0.5s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+.ball-shadow.curve-right { animation: shadowCurveRight 0.5s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+
+.ball-sprite.curve-center { animation: shootCurveCenter 0.5s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+.ball-shadow.curve-center { animation: shadowCurveCenter 0.5s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+
+@keyframes shootCurveLeft {
+    0% { transform: translate3d(-50%, 0, 0) scale(1) rotate(0); }
+    30% { transform: translate3d(25px, -110px, 0) scale(0.7) rotate(180deg); }
+    100% { transform: translate3d(-105px, -235px, 0) scale(0.4) rotate(480deg); }
+}
+@keyframes shadowCurveLeft {
+    0% { transform: translate3d(-50%, 0, 0) scale(1); opacity: 0.45; }
+    30% { transform: translate3d(25px, -50px, 0) scale(0.6); opacity: 0.15; }
+    100% { transform: translate3d(-105px, -165px, 0) scale(0.3); opacity: 0.1; }
+}
+
+@keyframes shootCurveRight {
+    0% { transform: translate3d(-50%, 0, 0) scale(1) rotate(0); }
+    30% { transform: translate3d(-25px, -110px, 0) scale(0.7) rotate(-180deg); }
+    100% { transform: translate3d(105px, -235px, 0) scale(0.4) rotate(-480deg); }
+}
+@keyframes shadowCurveRight {
+    0% { transform: translate3d(-50%, 0, 0) scale(1); opacity: 0.45; }
+    30% { transform: translate3d(-25px, -50px, 0) scale(0.6); opacity: 0.15; }
+    100% { transform: translate3d(105px, -165px, 0) scale(0.3); opacity: 0.1; }
+}
+
+@keyframes shootCurveCenter {
+    0% { transform: translate3d(-50%, 0, 0) scale(1) rotate(0); }
+    40% { transform: translate3d(10px, -140px, 0) scale(0.65) rotate(220deg); }
+    100% { transform: translate3d(0, -255px, 0) scale(0.4) rotate(540deg); }
+}
+@keyframes shadowCurveCenter {
+    0% { transform: translate3d(-50%, 0, 0) scale(1); opacity: 0.45; }
+    40% { transform: translate3d(10px, -50px, 0) scale(0.5); opacity: 0.15; }
+    100% { transform: translate3d(0, -185px, 0) scale(0.3); opacity: 0.1; }
+}
+
+/* Deflection bounce trajectory animations */
+.ball-sprite.save-left { animation: deflectionLeft 0.5s ease-out forwards; }
+.ball-shadow.save-left { animation: shadowDeflectionLeft 0.5s ease-out forwards; }
+
+.ball-sprite.save-right { animation: deflectionRight 0.5s ease-out forwards; }
+.ball-shadow.save-right { animation: shadowDeflectionRight 0.5s ease-out forwards; }
+
+.ball-sprite.save-center { animation: deflectionCenter 0.5s ease-out forwards; }
+.ball-shadow.save-center { animation: shadowDeflectionCenter 0.5s ease-out forwards; }
+
+@keyframes deflectionLeft {
+    0% { transform: translate3d(-50%, 0, 0) scale(1); }
+    40% { transform: translate3d(-75px, -180px, 0) scale(0.55); }
+    100% { transform: translate3d(-45px, -90px, 0) scale(0.7); }
+}
+@keyframes shadowDeflectionLeft {
+    0% { transform: translate3d(-50%, 0, 0) scale(1); opacity: 0.45; }
+    40% { transform: translate3d(-75px, -50px, 0) scale(0.5); opacity: 0.15; }
+    100% { transform: translate3d(-45px, -90px, 0) scale(0.6); opacity: 0.4; }
+}
+
+@keyframes deflectionRight {
+    0% { transform: translate3d(-50%, 0, 0) scale(1); }
+    40% { transform: translate3d(75px, -180px, 0) scale(0.55); }
+    100% { transform: translate3d(45px, -90px, 0) scale(0.7); }
+}
+@keyframes shadowDeflectionRight {
+    0% { transform: translate3d(-50%, 0, 0) scale(1); opacity: 0.45; }
+    40% { transform: translate3d(75px, -50px, 0) scale(0.5); opacity: 0.15; }
+    100% { transform: translate3d(45px, -90px, 0) scale(0.6); opacity: 0.4; }
+}
+
+@keyframes deflectionCenter {
+    0% { transform: translate3d(-50%, 0, 0) scale(1); }
+    40% { transform: translate3d(0, -210px, 0) scale(0.55); }
+    100% { transform: translate3d(15px, -110px, 0) scale(0.7); }
+}
+@keyframes shadowDeflectionCenter {
+    0% { transform: translate3d(-50%, 0, 0) scale(1); opacity: 0.45; }
+    40% { transform: translate3d(0, -50px, 0) scale(0.5); opacity: 0.15; }
+    100% { transform: translate3d(15px, -110px, 0) scale(0.6); opacity: 0.4; }
+}
+
+
+/* ==========================================
+   Overlay Panels and UI Deck
+   ========================================== */
+.feedback {
+    position: absolute;
+    top: 48%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 2.8rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    text-align: center;
+    padding: 12px 24px;
+    border-radius: 12px;
+    z-index: 8;
+    letter-spacing: 2px;
+    pointer-events: none;
+    animation: popInFeedback 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+.feedback.goal {
+    color: #4caf50;
+    text-shadow: 0 0 20px rgba(76, 175, 80, 0.8), 0 3px 6px rgba(0,0,0,0.9);
+}
+
+.feedback.save {
+    color: #f44336;
+    text-shadow: 0 0 20px rgba(244, 67, 54, 0.8), 0 3px 6px rgba(0,0,0,0.9);
+}
+
+@keyframes popInFeedback {
+    0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0; }
+    100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+
+.controls-container {
+    padding: 24px 20px;
+    background: rgba(10, 15, 30, 0.85);
+    backdrop-filter: blur(8px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border-top: 2px solid rgba(255,255,255,0.08);
+    z-index: 10;
+}
+
+.prompt {
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 14px;
+    color: #b0bec5;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    max-width: 400px;
+}
+
+.shoot-btn {
+    flex: 1;
+    padding: 16px 8px;
+    font-size: 0.9rem;
+    font-weight: 800;
+    border: none;
+    border-radius: 10px;
+    background-color: var(--primary-color);
+    color: var(--text-color);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    box-shadow: 0 4px 10px rgba(30, 136, 229, 0.3);
+}
+
+.shoot-btn:active {
+    transform: translateY(2px);
+    box-shadow: none;
+}
+
+.shoot-btn:disabled {
+    background-color: #263238;
+    color: #607d8b;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.restart-btn {
+    margin-top: 10px;
+    padding: 14px 28px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    border: none;
+    border-radius: 10px;
+    background-color: var(--accent-color);
+    color: #000;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(255, 213, 79, 0.4);
+    transition: background-color 0.2s;
+}
+
+.restart-btn:hover {
+    background-color: #ffca28;
+}
+
+/* Modal configuration */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(5, 8, 17, 0.9);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    backdrop-filter: blur(5px);
+}
+
+.modal-content {
+    background: #101c2c;
+    padding: 40px 30px;
+    border-radius: 16px;
+    text-align: center;
+    max-width: 360px;
+    width: 85%;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+}
+
+.trophy {
+    font-size: 4rem;
+    margin-bottom: 12px;
+}
+
+.modal-content h2 {
+    font-size: 2.2rem;
+    margin-bottom: 10px;
+    color: var(--accent-color);
+    font-weight: 900;
+}
+
+.modal-content p {
+    font-size: 1.2rem;
+    margin-bottom: 30px;
+    color: #b0bec5;
+}
+
+/* Responsive screen adjustment on mid-to-small viewports */
+@media (max-height: 620px) {
+    .goal-area {
+        height: 110px;
+    }
+    .ball-sprite {
+        width: 22px;
+        height: 22px;
+    }
+    .keeper-sprite {
+        width: 70px;
+        height: 85px;
+        transform: translateX(-50%) scale(0.9);
+    }
+    .player-sprite {
+        width: 75px;
+        height: 100px;
+        transform: scale(1.1);
+    }
+    @keyframes takerRunUp {
+        0% { bottom: 4%; left: 32%; }
+        100% { bottom: 25%; left: 42%; }
+    }
+}

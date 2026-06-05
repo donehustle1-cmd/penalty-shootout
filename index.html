@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Realistic Penalty Shootout</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-container">
+        <!-- Scoreboard Header -->
+        <header class="scoreboard">
+        <div class="score-card">
+    <span class="label">GOALS</span>
+    <span id="score-val" class="value">0</span>
+    </div>
+            <div class="score-card">
+                <span class="label">COMPUTER</span>
+                <span id="computer-score" class="value">0</span>
+            </div>
+            <div class="indicator-dots" id="shot-trackers">
+                <!-- Visual trackers for the 5 shots -->
+                <span class="dot"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+            </div>
+            <div class="score-card">
+                <span class="label">REMAINING</span>
+                <span id="shots-val" class="value">5</span>
+            </div>
+        </header>
+
+        <!-- Main Pitch Area -->
+        <main class="pitch">
+            <!-- 3D Goal Assembly -->
+            <div class="goal-area">
+                <div class="crossbar"></div>
+                <div class="left-post"></div>
+                <div class="right-post"></div>
+                <div id="goal-net" class="goal-net"></div>
+                
+                <!-- Goalkeeper Sprite -->
+                <div id="goalkeeper" class="keeper-sprite idle"></div>
+            </div>
+
+            <!-- Penalty Spot -->
+            <div class="penalty-spot"></div>
+
+            <!-- Football Sprite & Dynamic Shadow -->
+            <div id="ball-shadow" class="ball-shadow"></div>
+            <div id="ball" class="ball-sprite"></div>
+
+            <!-- Penalty Taker Sprite (Starts 3 steps behind the ball) -->
+            <div id="player" class="player-sprite idle"></div>
+
+            <!-- Result Feedback Overlay -->
+            <div id="feedback" class="feedback hidden"></div>
+        </main>
+
+        <!-- Control Station Deck -->
+        <footer class="controls-container">
+            <div id="controls-prompt" class="prompt">Choose Shoot Direction</div>
+            <div class="action-buttons">
+                <button id="btn-left" class="shoot-btn" data-dir="left">⬅️ Left Angle</button>
+                <button id="btn-center" class="shoot-btn" data-dir="center">⬆️ Center Net</button>
+                <button id="btn-right" class="shoot-btn" data-dir="right">Right Angle ➡️</button>
+            </div>
+            <button id="btn-restart" class="restart-btn hidden">Restart Match</button>
+        </footer>
+    </div>
+
+    <!-- Game-Over Overlay Screen -->
+    <div id="modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="trophy">🏆</div>
+            <h2>Match Over</h2>
+            <p id="final-result-msg">You converted 0/5 penalties!</p>
+            <button id="btn-modal-restart" class="restart-btn">Play Again</button>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
